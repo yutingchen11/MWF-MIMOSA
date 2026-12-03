@@ -9,6 +9,8 @@ Please run `setup.m` first to initialize the required MATLAB paths.
 - Download the Pulseq sequence programming environment from [Pulseq](https://pulseq.github.io/) and add it to the MATLAB path.
 - Run `01_gen_Pulse_Seq/write_MWF_MIMOSA_1mm.m` to generate the Pulseq sequence file for the 1 mm isotropic protocol.
 - Run `01_gen_Pulse_Seq/write_MWF_MIMOSA_700um.m` to generate the Pulseq sequence file for the 700 µm isotropic protocol.
+#### Sequnece Updates
+- Added an alternative sequence version with extended T2-preparation RF pulses (*_T2prep4p3ms) to reduce the peak RF amplitude and accommodate MRI scanners with limited RF transmit voltage.
 
 ## Reconstruction
 
@@ -105,17 +107,12 @@ or
 
 ### 2. Mapping
 
-Run one of the following MATLAB scripts to perform parameter estimation:
+Run one of the following MATLAB scripts to perform parameter estimation for both resolutions:
 
 ```matlab
-03_ParamEstimation/mapping_mwf_mimosa_1iso.m
+03_ParamEstimation/mapping_mwf_mimosa_general.m
 ```
 
-or
-
-```matlab
-03_ParamEstimation/mapping_mwf_mimosa_700um.m
-```
 
 ## Copyright and License Notice
 

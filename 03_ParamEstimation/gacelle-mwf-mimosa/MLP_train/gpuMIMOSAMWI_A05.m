@@ -680,10 +680,18 @@ classdef gpuMIMOSAMWI_A05 < handle
                 % load model
                 switch fitting.model
                    case 'invivo_1mm'
-                        model_dir = fullfile('/autofs/cluster/berkin/yuting/MATLAB/demo/gacelle-main/ANN_EPGXgen20240927/ablation2/MIMOSA_featAbl_loss1_tau0p01_v1/A05_freqRaw__PT-prepOH__FW0_F16/');   % <-- CHANGE
+                        % model_dir = fullfile('/autofs/cluster/berkin/yuting/MATLAB/demo/gacelle-main/ANN_EPGXgen20240927/ablation2/MIMOSA_featAbl_loss1_tau0p01_v1/A05_freqRaw__PT-prepOH__FW0_F16/');   % <-- CHANGE
+                        model_dir = fullfile(fileparts(mfilename('fullpath')), ...
+                            'ablation2', ...
+                            'MIMOSA_featAbl_loss1_tau0p01_v1', ...
+                            'A05_freqRaw__PT-prepOH__FW0_F16');
                         model_fn  = fullfile(model_dir, 'A05_freqRaw__PT-prepOH__FW0_F16_final.mat');
                     case 'invivo_700um'
-                        model_dir = fullfile('/autofs/cluster/berkin/yuting/MATLAB/demo/gacelle-main/ANN_EPGXgen20240927/ablation700um/MIMOSA_featAbl_ARCHxFEAT_loss1_tau0p01_v1/A04_NDIV2__freqRaw__PT-prepOH_F16_seed0/');   % <-- CHANGE
+                        % model_dir = fullfile('/autofs/cluster/berkin/yuting/MATLAB/demo/gacelle-main/ANN_EPGXgen20240927/ablation700um/MIMOSA_featAbl_ARCHxFEAT_loss1_tau0p01_v1/A04_NDIV2__freqRaw__PT-prepOH_F16_seed0/');   % <-- CHANGE
+                        model_dir = fullfile(fileparts(mfilename('fullpath')), ...
+                            'ablation700um', ...
+                            'MIMOSA_featAbl_ARCHxFEAT_loss1_tau0p01_v1', ...
+                            'A04_NDIV2__freqRaw__PT-prepOH_F16_seed0');
                         model_fn  = fullfile(model_dir, 'A04_NDIV2__freqRaw__PT-prepOH_F16_seed0_final.mat'); 
                     case 'sim'
                         model_dir = fullfile('/autofs/cluster/berkin/yuting/MATLAB/demo/gacelle-main/ANN_EPGXgen20240927/ablation2/MIMOSA_sim_featAbl_loss1_tau0p01_v1/A05_freqRaw__PT+prepOH__FW0_F16/');   % <-- CHANGE

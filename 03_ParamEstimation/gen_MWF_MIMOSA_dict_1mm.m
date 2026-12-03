@@ -2,7 +2,7 @@
 %% B1 
 thre_high   = 1.35;
 thre_low    = 0.65;
-num_b1_bins = 50; % default: 50  --> decrease to 20
+num_b1_bins = 50;
 b1_val      = linspace( thre_low, thre_high, num_b1_bins );
 %--------------------------------------------------------------------------
 %% create look up table 
@@ -130,8 +130,8 @@ dict = signal;
 clear signal
 % save('dict_mwf_mimosa_bp_50b1_126T2s.mat','dict','-v7.3')
 %%
-h5create('dict/dict_mwf_mimosa_bp_50b1_126T2s_double.h5', '/dict', size(dict), ...
+h5create('dict/dict_mwf_mimosa_bp_50b1_126T2s_1mm.h5', '/dict', size(dict), ...
          'Datatype', 'double', ...
          'Chunksize', [1024 14 10 1], ... 
          'Deflate', 6);
-h5write('dict/dict_mwf_mimosa_bp_50b1_126T2s_double.h5', '/dict', dict);
+h5write('dict/dict_mwf_mimosa_bp_50b1_126T2s_1mm.h5', '/dict', dict);

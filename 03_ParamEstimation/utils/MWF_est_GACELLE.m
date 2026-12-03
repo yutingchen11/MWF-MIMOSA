@@ -3,22 +3,21 @@ TE = param.TE_mte.'; % all echo times, in second, order should be the same as th
 
 b1 = img_b1;
 %% correct of phase offset
-mosaic( angle(sq(img_all(150,:,:,end-9:end))), 2, 5, 101, '',[-pi pi],0);colormap jet %
+mosaic( angle(sq(img_all(150,:,:,end-nechoes+1:end))), 2, 5, 101, '',[-pi pi],0);colormap jet %
 
 algorParam.unwrap.isBipolarCorr = true;             
 algorParam.unwrap.bipolarCorr.readoutDir = [1 0 0]; 
 algorParam.unwrap.bipolarCorr.method = 'linear';  
 
-algorParam = [];
 algorParam.unwrap.unwrapMethod = 'ROMEO';
 
-[bipolarCorr,FIT3D] = BipolarEddyCorrect(img_all(:,:,:,end-9:end),logical((mask_brain)),algorParam);
+[bipolarCorr,FIT3D] = BipolarEddyCorrect(img_all(:,:,:,end-nechoes+1:end),logical((mask_brain)),algorParam);
 
 mosaic( angle(sq(bipolarCorr(150,:,:,:))), 2, 5, 102, '',[-pi pi],0);colormap jet %
 
 img_cor = cat(4,img_all(:,:,:,1:4),bipolarCorr);
 %% field estimation
-cplx_img = img_cor(:,:,:,end-9:end);
+cplx_img = img_cor(:,:,:,end-nechoes+1:end);
 [iFreq_raw, N_std ,relres ,p0] = Fit_ppm_complex_TE(cplx_img,TE);
 imagesc3d2(sq(iFreq_raw(:,:,:)/2/pi/(TE(2)-TE(1))), s(sq(iFreq_raw(:,:,:,1,1)))/2+[35 0 0], 7, [180,180,180], [-100 100]);colormap parula% mosaic(sq(p0(:,:,:)/(TE(2)-TE(1))), 1,1,11, '', [-pi pi],180);colormap parula
 
@@ -113,7 +112,11 @@ extraData.MWF       = PV1_slc;
 extraData.b1       = b1_slc;
 
 fitting.usingANN = true;   % MLP
-fitting.model= 'invivo_1mm';% 'invivo_1mm','invivo_700um'
+if strcmp(ptr, '1mm')
+    fitting.model= 'invivo_1mm';% 'invivo_1mm','invivo_700um'
+elseif strcpm(ptr,'700um')
+    fitting.model= 'invivo_700um';% 'invivo_1mm','invivo_700um'
+end
 [out_full]    = objGPU.estimate(y/scale, mask, extraData, fitting);
 figure(33);imshow(imrotate(sq(out_full.final.MWF),180),[0 0.3]);colormap gray;
 
@@ -141,7 +144,7 @@ results_3D.T1IEW = zeros(Nz, Nx, Ny);
 results_3D.r2MW = zeros(Nz, Nx, Ny);
 results_3D.r2IEW = zeros(Nz, Nx, Ny);
 tic
-for slc = 50:230
+for slc = slc_str:slc_end
     y = img_cor(slc,:,:,:);
     mask_slc = mask_brain(slc,:,:);
 
@@ -211,8 +214,12 @@ for slc = 50:230
     extraData.MWF       = PV1_slc;
     extraData.b1       = b1_slc;
     fitting.usingANN = true;   % deault L1 
-    fitting.model = 'invivo';
-    
+    if strcmp(ptr, '1mm')
+        fitting.model= 'invivo_1mm';% 'invivo_1mm','invivo_700um'
+    elseif strcpm(ptr,'700um')
+        fitting.model= 'invivo_700umm';% 'invivo_1mm','invivo_700um'
+    end
+        
     [out_ann]    = objGPU.estimate(y/scale, mask, extraData, fitting);
 
 

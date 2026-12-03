@@ -231,9 +231,9 @@ for slc_select = 1:N(3)
                 num_vox_all = sum(msk_slc(:)~=0);
                 if num_vox_all > 0
                     
-                    img_slc = zeros([14, num_vox_all]);
+                    img_slc = zeros([param.ncontrast, num_vox_all]);
     
-                    for t = 1:14
+                    for t = 1:param.ncontrast
                         temp = sq(img(:,:,slc_select,t));
                         img_slc(t,:) = temp(msk_slc~=0);
                     end
@@ -261,8 +261,12 @@ for slc_select = 1:N(3)
  
         
                         if estimate_pd_map
-                            [Mz_sim, Mxy_sim] = sim_mwf_MIMOSA_bp(TR, alpha_deg, esp, turbo_factor, res_map(:,1)*1e-3, res_map(:,2)*1e-3, num_reps, echo2use,TR_mte,esp_mte,TEs ,T2s_val(t2ss)*1e-3, gap_between_readouts, time2relax_at_the_end, b1_val(b), ie_to_use);
-                           
+                            if strcmp(ptr, '1mm')
+                                [Mz_sim, Mxy_sim] = sim_mwf_MIMOSA_bp(TR, alpha_deg, esp, turbo_factor, res_map(:,1)*1e-3, res_map(:,2)*1e-3, num_reps, echo2use,TR_mte,esp_mte,TEs ,T2s_val(t2ss)*1e-3, gap_between_readouts, time2relax_at_the_end, b1_val(b), ie_to_use);
+                            elseif strcmp(ptr, '700um')
+                                [Mz_sim, Mxy_sim] = sim_mwf_MIMOSA_bp_13c(TR, alpha_deg, esp, turbo_factor, res_map(:,1)*1e-3, res_map(:,2)*1e-3, num_reps, echo2use,TR_mte,esp_mte,TEs ,T2s_val(t2ss)*1e-3, gap_between_readouts, time2relax_at_the_end, b1_val(b), ie_to_use);
+                            
+                            end
                         end
                         
         

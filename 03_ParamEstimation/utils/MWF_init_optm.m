@@ -18,12 +18,15 @@ R2p(R2p < 0) = 0;
 R2p(~isfinite(R2p)) = 0;
 
 %--------------------------------------------------------------------------
-% Brain mask
+%% Brain mask
 %--------------------------------------------------------------------------
 iMag = sqrt(sum(abs(img_all).^2, 4));
 
 matrix_size = [size(iMag,1), size(iMag,2), size(iMag,3)];
 voxel_size = [1 1 1];
+if strcmp(ptr, '700um')
+    voxel_size = [0.7 0.7 0.7];
+end
 
 iMag1 = zeros(matrix_size, 'like', iMag);
 iMag1(60:end,:,:) = iMag(60:end,:,:);
@@ -194,7 +197,7 @@ for ind_t2sn = 1:length(r2p_bins_Hz)
 
     for bb = 1:num_b1
 
-        [Mz_, Mxy_] = sim_mwf_MIMOSA_bp( ...
+        [Mz_, Mxy_] = sim_mwf_MIMOSA_bp_anyc( ...
             TR, ...
             alpha_deg, ...
             esp, ...

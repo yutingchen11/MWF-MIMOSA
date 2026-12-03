@@ -229,45 +229,43 @@ receive = abs(receive) .* exp(1i * angle( receive .* repmat(conj(receive(:,:,:,1
 save([pwd, '/receive_svd_', num2str(num_chan), 'ch_mimosa_R8_bp.mat'], 'receive', '-v7.3')
 
 
-%% SENSE
-%multi slice
- % addpath(genpath('F:\beifen\MGH_new\MATLAB\demo\JLORAKS_2D-4Yuting'))
-mask_all = kspace_svd ~= 0;
-[nx, ny, nz, nc, ne] = size(kspace_svd);
-% sense = zeros([nx,ny,nz,ne]);
-
-slice_idx = 150; %1:nx
-    disp(['slice:' num2str(slice_idx)]);
-    tmp = fftshift(ifft(ifftshift(kspace_svd),[],1))* sqrt(nx);   % send kx into image domain
-    kData = squeeze(tmp(slice_idx,:,:,:,:));        % pick single slice in x direction
-    
-    kMask = squeeze(mask_all(slice_idx,:,:,:,:));
-    
-    coil_sens = single(squeeze(receive(slice_idx,:,:,:)));
-    %%%%%%%%%%%%%%%%
-    
-    data = kMask .* kData;
-
-
-
-    fig_num = 3;    % figure number
-
-    Ah = @(x) vect(sum( conj(coil_sens) .* ift2(  kMask .* reshape(x, [ny nz nc ne]) ), 3  ));
-    AhA = @(x)   vect( sum( conj(coil_sens).*ift2( kMask.*ft2(coil_sens.* reshape(x, [ny nz 1 ne]))),3));
-
-
-    Ahd = Ah(data);
-
-
-    disp('SENSE Reconstruction');
-    tic
-    [recon,flag,relres,iter] = pcg( AhA, Ahd, [], 10); % iters
-    toc
-    recon = reshape(recon,[ny nz ne]);
-    sense = recon;
-
-
-mosaic(sq(sense), 2, 5, fig_num, '', [0, 2e-4],180)
+% %% SENSE
+% mask_all = kspace_svd ~= 0;
+% [nx, ny, nz, nc, ne] = size(kspace_svd);
+% % sense = zeros([nx,ny,nz,ne]);
+% 
+% slice_idx = 150; %1:nx
+%     disp(['slice:' num2str(slice_idx)]);
+%     tmp = fftshift(ifft(ifftshift(kspace_svd),[],1))* sqrt(nx);   % send kx into image domain
+%     kData = squeeze(tmp(slice_idx,:,:,:,:));        % pick single slice in x direction
+% 
+%     kMask = squeeze(mask_all(slice_idx,:,:,:,:));
+% 
+%     coil_sens = single(squeeze(receive(slice_idx,:,:,:)));
+%     %%%%%%%%%%%%%%%%
+% 
+%     data = kMask .* kData;
+% 
+% 
+% 
+%     fig_num = 3;    % figure number
+% 
+%     Ah = @(x) vect(sum( conj(coil_sens) .* ift2(  kMask .* reshape(x, [ny nz nc ne]) ), 3  ));
+%     AhA = @(x)   vect( sum( conj(coil_sens).*ift2( kMask.*ft2(coil_sens.* reshape(x, [ny nz 1 ne]))),3));
+% 
+% 
+%     Ahd = Ah(data);
+% 
+% 
+%     disp('SENSE Reconstruction');
+%     tic
+%     [recon,flag,relres,iter] = pcg( AhA, Ahd, [], 10); % iters
+%     toc
+%     recon = reshape(recon,[ny nz ne]);
+%     sense = recon;
+% 
+% 
+% mosaic(sq(sense), 2, 5, fig_num, '', [0, 2e-4],180)
 
 %% generate data for reconstruction
 mask_all = kspace_svd ~= 0;
@@ -280,7 +278,7 @@ if ~exist('zsssl_recon_1mm/data', 'dir')
 end
 cd('zsssl_recon_1mm/data/')
 
-for ss = 50:230 % neck was skipped here, use 1:end if needed
+for ss = 30:230 % neck was skipped here, use 1:end if needed
     kspace =  squeeze(tmp(ss,:,:,:,:));
     sens_maps = squeeze(receive(ss,:,:,:));
     mask = sq(mask_all(:,:,1,:));

@@ -90,19 +90,26 @@ RunOptions.tukey_pad = 0.1; %Recommend not to fix this
 Data = struct();
 Data.RunOptions = RunOptions;
 
-meas = img_zsssl(:,:,:,end-9:end); clear img_zsssl;
+meas = img_all(:,:,:,5:end); % match padded T1/T2/T2* maps
 meas = flip(permute(meas, [2 3 1 4]),1);
 
 Data.CF = double(123138407);
-Data.TE = 1.98:2.58:26.5
+if strcmp(ptr, '1mm')
+
+    Data.VoxelSize = [1.0 1.0 1.0];
+elseif strcmp(ptr,'700um')
+
+    Data.VoxelSize = [0.7 0.7 0.7];
+end
+Data.TE = param.TE_mte * 1e3; % milliseconds for ROMEO and chi-separation
 Data.B0dir = [0, 0, 1];
-Data.VoxelSize = [1.0 1.0 1.0]
+
 Data.Necho = size(meas,4);
 Data.MatrixSize = size(meas);
-Data.B0_strength = 3;
+Data.B0_strength = Data.CF / 42.57747892e6; % tesla, consistent with CF
 Data.MGRE_Mag = double(abs(meas));
 Data.MGRE_Phs = double(angle(meas));
-clearvars -except Params Data type_dir subj subj_dir path type type_path RunOptions home_directory
+% Keep T1/T2/T2* maps and ptr in the caller workspace.
 
 %% Fill in necessary parameters if empty
 % Data.TE = [];                     % [ms]  [row vector]
@@ -175,7 +182,7 @@ R2p = R2s - R2;
 R2p(R2p<0)=0;
 
 Data.R2p = flip(permute(R2p, [2 3 1]),1);
-Data.R2p = Data.R2p(:,:,49:258);
+
 
 
 if RunOptions.HaveR2Prime                                                   % Use Chi-sepnet-R2'
@@ -258,6 +265,7 @@ elseif(strcmp(RunOptions.Unwrap,'Laplacian'))
    
     clearvars field_map pad_size
 end
+Data.delta_TE = (Data.TE(2)-Data.TE(1))/1000; % seconds; needed below
 Data.local_field = 0;
 iter_OE = 2;
 for iter_ = 1:iter_OE
@@ -267,7 +275,6 @@ for iter_ = 1:iter_OE
     [loc_f_sharp, Data.mask_brain_new] = V_SHARP(iFreq_sum, Data.Mask, 'voxelsize', Data.VoxelSize, 'smvsize', 20);
     Data.local_field = Data.local_field + loc_f_sharp/iter_OE*sc_f;
 end
-Data.delta_TE = (Data.TE(2)-Data.TE(1))/1000;
 Data.local_field_hz = double(Data.local_field) / (2*pi*Data.delta_TE); % rad to hz
 % %% Background field removal (Range [-5,5])
 % % [local_field_hz [hz]]

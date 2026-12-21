@@ -114,7 +114,7 @@ extraData.b1       = b1_slc;
 fitting.usingANN = true;   % MLP
 if strcmp(ptr, '1mm')
     fitting.model= 'invivo_1mm';% 'invivo_1mm','invivo_700um'
-elseif strcpm(ptr,'700um')
+elseif strcmp(ptr,'700um')
     fitting.model= 'invivo_700um';% 'invivo_1mm','invivo_700um'
 end
 [out_full]    = objGPU.estimate(y/scale, mask, extraData, fitting);
@@ -216,8 +216,8 @@ for slc = slc_str:slc_end
     fitting.usingANN = true;   % deault L1 
     if strcmp(ptr, '1mm')
         fitting.model= 'invivo_1mm';% 'invivo_1mm','invivo_700um'
-    elseif strcpm(ptr,'700um')
-        fitting.model= 'invivo_700umm';% 'invivo_1mm','invivo_700um'
+    elseif strcmp(ptr,'700um')
+        fitting.model= 'invivo_700um';% 'invivo_1mm','invivo_700um'
     end
         
     [out_ann]    = objGPU.estimate(y/scale, mask, extraData, fitting);

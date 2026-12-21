@@ -87,6 +87,11 @@ RunOptions.sinc_window_type = 'hann';
 RunOptions.tukey_strength = 0.5;
 RunOptions.tukey_pad = 0.1; %Recommend not to fix this
 
+% Chi-sepnet needs the chi-separation toolbox folder in home_directory; fail before any processing
+if strcmp(RunOptions.Chisep, 'Chi-sepnet') && ~exist('home_directory', 'var')
+    error('chi_sep:home_directory', 'Set home_directory to the chi-separation toolbox folder (https://github.com/SNU-LIST/chi-separation) before running chi_sep.m; see setup.m.');
+end
+
 Data = struct();
 Data.RunOptions = RunOptions;
 

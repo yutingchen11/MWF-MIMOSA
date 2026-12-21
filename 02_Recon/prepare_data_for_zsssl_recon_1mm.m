@@ -14,7 +14,7 @@ data_file_path='rawdata/meas_MID00348_FID00459_mwf_mimosa_R8.dat';
 [p,n,e] = fileparts(data_file_path);
 basic_file_path=fullfile(p,n);
 
-twix_obj = mapVBVD(data_file_path);
+twix_obj = mapVBVD2(data_file_path);
 data_unsorted = twix_obj{end}.image.unsorted();
 [adc_len,ncoil,readouts]=size(data_unsorted);
 
@@ -43,7 +43,7 @@ nacq = 4+10;
 ny_lr = 32;
 nz_lr = 32;
 k_ref = reshape(permute(data_unsorted(:,:,1:ny_lr*nz_lr),[1,3,2]),N(1),ny_lr,nz_lr,ncoil);
-jimg2(rsos(ifft3call(k_ref),4));
+imagesc3d2(rsos(ifft3call(k_ref),4));
 save('ref_mimosa_R8_bp.mat','k_ref');
 data_unsorted_data = data_unsorted(:,:,ny_lr*nz_lr+1:end);
 clear data_unsorted

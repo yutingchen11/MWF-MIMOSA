@@ -4,11 +4,19 @@ MWF-MIMOSA is a Pulseq-based MRI acquisition and reconstruction framework for my
 
 Please run `setup.m` first to initialize the required MATLAB paths.
 
+## Dependencies
+
+- MATLAB with the Parallel Computing Toolbox (dictionary generation), the Image Processing Toolbox (mapping), and the Deep Learning Toolbox with a supported GPU (GACELLE MWF fitting). The reconstruction has been run with MATLAB R2024b.
+- [Pulseq](https://pulseq.github.io/) on the MATLAB path; the reconstruction reads the `.seq` file. Pulseq 1.5.2 reads the provided `.seq` files.
+- [SEPIA](https://github.com/kschan0214/sepia) for the MWF stage (`BipolarEddyCorrect`).
+- [chi-separation](https://github.com/SNU-LIST/chi-separation) for the chi-separation stage. Set `home_directory` to its folder before running `mapping_mwf_mimosa_general.m` (see `setup.m`). According to `chi_sep.m`, the tool relies on MEDI, STI Suite, SEGUE and mritools (ROMEO).
+- Siemens raw data are read with `mapVBVD2` (included in `02_Recon/utils`).
+
 ## Pulseq Sequence
 
 - Download the Pulseq sequence programming environment from [Pulseq](https://pulseq.github.io/) and add it to the MATLAB path.
-- Run `01_gen_Pulse_Seq/write_MWF_MIMOSA_1mm.m` to generate the Pulseq sequence file for the 1 mm isotropic protocol.
-- Run `01_gen_Pulse_Seq/write_MWF_MIMOSA_700um.m` to generate the Pulseq sequence file for the 700 µm isotropic protocol.
+- Run `01_Pulse_Seq/write_MWF_MIMOSA_1mm.m` to generate the Pulseq sequence file for the 1 mm isotropic protocol.
+- Run `01_Pulse_Seq/write_MWF_MIMOSA_700um.m` to generate the Pulseq sequence file for the 700 µm isotropic protocol.
 #### Sequnece Updates
 - Added an alternative sequence version with extended T2-preparation RF pulses (*_T2prep4p3ms) to reduce the peak RF amplitude and accommodate MRI scanners with limited RF transmit voltage.
 
@@ -50,7 +58,13 @@ After downloading the raw data, place it in:
 Run the following MATLAB script to prepare the raw data for zero-shot self-supervised reconstruction:
 
 ```matlab
-02_Recon/prepare_data_for_zsssl_recon.m
+02_Recon/prepare_data_for_zsssl_recon_1mm.m
+```
+
+or
+
+```matlab
+02_Recon/prepare_data_for_zsssl_recon_700um.m
 ```
 
 #### 2. Training
@@ -91,6 +105,8 @@ The parameter estimation pipeline is adapted from:
 - [MIMOSA](https://github.com/yutingchen11/MIMOSA)
 - [chi-separation](https://github.com/SNU-LIST/chi-separation)
 
+Run the scripts below from `03_ParamEstimation`; they load `dict/` and `utils/` with relative paths.
+
 ### 1. Dictionary Generation
 
 Run one of the following MATLAB scripts to generate the dictionary:
@@ -104,6 +120,8 @@ or
 ```matlab
 03_ParamEstimation/gen_MWF_MIMOSA_dict_700um.m
 ```
+
+The 1 mm dictionary (67,632 T1/T2 entries x 14 contrasts x 126 T2* x 50 B1 values) is about 48 GB in double precision. At about 12 s per simulation call, generating it takes roughly 5 h with `parpool(4)`. `mapping_mwf_mimosa_general.m` loads it in full, so plan memory accordingly.
 
 ### 2. Mapping
 
